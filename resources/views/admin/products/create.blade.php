@@ -46,6 +46,33 @@
             @error('stock')<div class="text-red-600 text-sm mt-1">{{ $message }}</div>@enderror
         </div>
         <div class="mb-4">
+            <label class="block text-sm font-medium mb-1">Rating (1-5)</label>
+            <select name="rating" class="w-full border rounded p-2" required>
+                @for($i = 1; $i <= 5; $i++)
+                    <option value="{{ $i }}" @selected(old('rating', $product->rating ?? 5) == $i)>{{ $i }} Star{{ $i > 1 ? 's' : '' }}</option>
+                @endfor
+            </select>
+            @error('rating')<div class="text-red-600 text-sm mt-1">{{ $message }}</div>@enderror
+        </div>
+        <div class="mb-4">
+            <label class="block text-sm font-medium mb-1">Available Sizes</label>
+            <div class="flex flex-wrap gap-2 mt-1">
+                @php
+                    $availableSizes = ['XS', 'S', 'M', 'L', 'XL', 'One Size'];
+                    $selectedSizes = old('sizes', $product->sizes ?? ['XS', 'S', 'M', 'L']);
+                @endphp
+                @foreach($availableSizes as $size)
+                    <label class="flex items-center gap-1 text-sm cursor-pointer">
+                        <input type="checkbox" name="sizes[]" value="{{ $size }}" 
+                            {{ in_array($size, old('sizes', $product->sizes ?? ['XS', 'S', 'M', 'L'])) ? 'checked' : '' }}
+                            class="w-4 h-4">
+                        <span>{{ $size }}</span>
+                    </label>
+                @endforeach
+            </div>
+            @error('sizes')<div class="text-red-600 text-sm mt-1">{{ $message }}</div>@enderror
+        </div>
+        <div class="mb-4">
             <label class="block text-sm font-medium mb-1">Image</label>
             <input type="file" name="image" class="w-full border rounded p-2">
             @error('image')<div class="text-red-600 text-sm mt-1">{{ $message }}</div>@enderror

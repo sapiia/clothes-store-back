@@ -14,6 +14,8 @@
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Price</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rating</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sizes</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Stock</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Image</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
@@ -25,6 +27,16 @@
                     <td class="px-6 py-4 whitespace-nowrap">{{ $product->name }}</td>
                     <td class="px-6 py-4 whitespace-nowrap">{{ $product->category->name ?? 'N/A' }}</td>
                     <td class="px-6 py-4 whitespace-nowrap">${{ number_format($product->price, 2) }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="text-yellow-500">{{ $product->rating ?? 5 }}/5</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        @if($product->sizes)
+                            @foreach($product->sizes as $size)
+                                <span class="inline-block bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded mr-1">{{ $size }}</span>
+                            @endforeach
+                        @endif
+                    </td>
                     <td class="px-6 py-4 whitespace-nowrap">{{ $product->stock }}</td>
                     <td class="px-6 py-4 whitespace-nowrap">
                         @if($product->image)
@@ -42,7 +54,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No products found.</td></tr>
+                <tr><td colspan="8" class="px-6 py-4 text-center text-gray-500">No products found.</td></tr>
             @endforelse
         </tbody>
     </table>

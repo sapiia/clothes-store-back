@@ -14,6 +14,7 @@ class AdminUserSeeder extends Seeder
             [
                 'name' => 'Admin',
                 'password' => bcrypt('password123'),
+                'role' => 'admin',
             ]
         );
     }

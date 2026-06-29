@@ -9,10 +9,11 @@ class Authenticate extends Middleware
 {
     protected function redirectTo(Request $request): ?string
     {
-        if (! $request->expectsJson()) {
-            return route('admin.login');
+        // For API requests, don't redirect - return null to send 401 response
+        if ($request->is('api/*') || $request->expectsJson()) {
+            return null;
         }
 
-        return null;
+        return route('admin.login');
     }
 }

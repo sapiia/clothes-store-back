@@ -34,6 +34,8 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'image' => 'nullable|image|max:2048',
             'stock' => 'required|integer|min:0',
+            'rating' => 'required|integer|min:1|max:5',
+            'sizes' => 'nullable|array',
         ]);
 
         $validated['slug'] = $validated['slug'] ?: Str::slug($validated['name']);
@@ -63,6 +65,8 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'image' => 'nullable|image|max:2048',
             'stock' => 'required|integer|min:0',
+            'rating' => 'required|integer|min:1|max:5',
+            'sizes' => 'nullable|array',
         ]);
 
         $validated['slug'] = $validated['slug'] ?: Str::slug($validated['name']);
