@@ -12,6 +12,9 @@
             <div class="p-4 text-lg font-bold border-b border-gray-700">Admin Panel</div>
             <nav class="p-4 space-y-2">
                 <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded hover:bg-gray-800 {{ request()->routeIs('admin.dashboard') ? 'bg-gray-800' : '' }}">Dashboard</a>
+                <a href="{{ route('admin.orders.index') }}" class="block px-3 py-2 rounded hover:bg-gray-800 {{ request()->routeIs('admin.orders.*') ? 'bg-gray-800' : '' }}">Orders</a>
+                <a href="{{ route('admin.users.index') }}" class="block px-3 py-2 rounded hover:bg-gray-800 {{ request()->routeIs('admin.users.*') ? 'bg-gray-800' : '' }}">Users</a>
+                <a href="{{ route('admin.analytics.index') }}" class="block px-3 py-2 rounded hover:bg-gray-800 {{ request()->routeIs('admin.analytics.*') ? 'bg-gray-800' : '' }}">Analytics</a>
                 <a href="{{ route('admin.categories.index') }}" class="block px-3 py-2 rounded hover:bg-gray-800 {{ request()->routeIs('admin.categories.*') ? 'bg-gray-800' : '' }}">Categories</a>
                 <a href="{{ route('admin.products.index') }}" class="block px-3 py-2 rounded hover:bg-gray-800 {{ request()->routeIs('admin.products.*') ? 'bg-gray-800' : '' }}">Products</a>
                 <form method="POST" action="{{ route('admin.logout') }}" class="pt-2">

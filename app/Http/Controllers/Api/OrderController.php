@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class OrderController extends Controller
@@ -52,54 +53,70 @@ class OrderController extends Controller
         $validated = $request->validate([
             'customer_name' => 'required|string|max:255',
             'customer_email' => 'required|email',
-            'cart' => 'required|array',
-            'cart.*.product_id' => 'required|exists:products,id',
+            'cart' => 'required|array|min:1',
+            'cart.*.product_id' => 'required|integer|exists:products,id',
             'cart.*.quantity' => 'required|integer|min:1',
-            'cart.*.size' => 'required|string',
-            'cart.*.color' => 'required|string',
+            'cart.*.size' => 'required|string|max:50',
+            'cart.*.color' => 'required|string|max:50',
         ]);
 
         $cart = collect($validated['cart']);
-        $total = 0;
 
-        // Calculate total and update stock
-        foreach ($cart as $item) {
-            $product = \App\Models\Product::find($item['product_id']);
-            $total += $product->price * $item['quantity'];
-            
-            // Update stock
-            $product->decrement('stock', $item['quantity']);
-        }
+        DB::beginTransaction();
 
-        // Create order
-        $order = Order::create([
-            'user_id' => $request->user()->id,
-            'order_number' => 'LX-' . rand(90000, 99999),
-            'customer_name' => $validated['customer_name'],
-            'customer_email' => $validated['customer_email'],
-            'total' => $total,
-            'status' => 'Pending',
-        ]);
+        try {
+            $total = 0;
 
-        // Create order items
-        foreach ($cart as $item) {
-            $product = \App\Models\Product::find($item['product_id']);
-            $order->items()->create([
-                'product_id' => $item['product_id'],
-                'product_title' => $product->name,
-                'price' => $product->price,
-                'quantity' => $item['quantity'],
-                'size' => $item['size'],
-                'color' => $item['color'],
+            foreach ($cart as $item) {
+                $product = \App\Models\Product::where('id', $item['product_id'])->lockForUpdate()->firstOrFail();
+                $total += $product->price * $item['quantity'];
+
+                if ($product->stock < $item['quantity']) {
+                    DB::rollBack();
+                    return response()->json([
+                        'message' => 'Insufficient stock for product: ' . $product->name,
+                    ], 422);
+                }
+
+                $product->decrement('stock', $item['quantity']);
+            }
+
+            $order = Order::create([
+                'user_id' => $request->user()->id,
+                'order_number' => 'LX-' . strtoupper(Str::random(5)),
+                'customer_name' => $validated['customer_name'],
+                'customer_email' => $validated['customer_email'],
+                'total' => $total,
+                'status' => 'Pending',
             ]);
-        }
 
-        return response()->json([
-            'message' => 'Order recorded successfully',
-            'order_id' => $order->id,
-            'order_number' => $order->order_number,
-            'total' => (float) $order->total,
-            'status' => $order->status,
-        ], 201);
+            foreach ($cart as $item) {
+                $product = \App\Models\Product::find($item['product_id']);
+                $order->items()->create([
+                    'product_id' => $item['product_id'],
+                    'product_title' => $product->name,
+                    'price' => $product->price,
+                    'quantity' => $item['quantity'],
+                    'size' => $item['size'],
+                    'color' => $item['color'],
+                ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'message' => 'Order recorded successfully',
+                'order_id' => $order->id,
+                'order_number' => $order->order_number,
+                'total' => (float) $order->total,
+                'status' => $order->status,
+            ], 201);
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'message' => 'Order failed: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 }

@@ -12,7 +12,7 @@ class RegisterController extends Controller
 {
     public function showRegistrationForm()
     {
-        if (Auth::check() && Auth::user()->email === 'admin@gmail.com') {
+        if (Auth::check() && Auth::user()->role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
 
@@ -35,7 +35,7 @@ class RegisterController extends Controller
 
         Auth::login($user);
 
-        if ($user->email === 'admin@gmail.com') {
+        if ($user->role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
 
